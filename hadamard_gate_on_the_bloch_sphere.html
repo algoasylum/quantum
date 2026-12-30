@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hadamard Gate on the Bloch Sphere: |ψ⟩ → H|ψ⟩</title>
+    <!-- Tailwind CSS for clean responsive layout and academic styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 for interactive 3D Bloch sphere rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Inter & JetBrains Mono fonts for crisp typography and aligned numerical readouts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "101b182hjkk");
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        /* Custom range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563eb;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background: #1d4ed8;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563eb;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        /* Subtle 3D viewport backdrop */
+        .bloch-viewport {
+            background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f5f9 100%);
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Projected 3D axis label badges */
+        .axis-label {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            white-space: nowrap;
+            transition: opacity 0.12s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+
+        <!-- Header -->
+        <header class="mb-5 sm:mb-6">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-700 text-xs font-semibold tracking-wide uppercase mb-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                        <span>Single-Qubit Quantum Geometry</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                        Hadamard Gate on the Bloch Sphere:
+                        <span class="text-blue-600">|ψ⟩</span>
+                        <span class="text-slate-400 font-normal mx-0.5">→</span>
+                        <span class="text-emerald-600">H|ψ⟩</span>
+                    </h1>
+                    <p class="mt-1.5 text-sm sm:text-base text-slate-600 max-w-3xl">
+                        The Hadamard gate performs a <span class="font-medium text-slate-800">180° rotation</span> around the diagonal axis
+                        <span class="font-mono-num text-amber-700 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded text-xs sm:text-sm">(X + Z)/√2</span>,
+                        swapping the X and Z axes via <span class="font-mono-num text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded text-xs sm:text-sm">(x, y, z) ↦ (z, −y, x)</span>.
+                    </p>
+                </div>
+
+                <!-- Color Key Pill -->
+                <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-sm shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
+                        <span>Input |ψ⟩</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
+                        <span>Output H|ψ⟩</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-4 border-t-2 border-dashed border-amber-600 inline-block"></span>
+                        <span>H-Axis</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Control Bar Card -->
+        <section aria-label="Qubit State Controls" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-6">
+            <!-- Sliders Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pb-4 border-b border-slate-100">
+                <!-- Polar Angle θ Slider -->
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <label for="theta-slider" class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                            <span>Polar Angle <span class="font-mono-num text-blue-600">θ</span></span>
+                            <span class="text-xs font-normal text-slate-500">(Latitude: 0 → π)</span>
+                        </label>
+                        <div class="flex items-center gap-1.5 font-mono-num text-xs">
+                            <span id="theta-pi-display" class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold border border-blue-200/70">π/2</span>
+                            <span id="theta-num-display" class="text-slate-500">1.57 rad (90.0°)</span>
+                        </div>
+                    </div>
+                    <input id="theta-slider" type="range" min="0" max="3.14159265" step="0.01" value="1.57079633" class="w-full">
+                    <div class="flex justify-between text-[11px] font-mono-num text-slate-400 mt-1 px-0.5">
+                        <span>0 (|0⟩)</span>
+                        <span>π/4</span>
+                        <span>π/2 (Equator)</span>
+                        <span>3π/4</span>
+                        <span>π (|1⟩)</span>
+                    </div>
+                </div>
+
+                <!-- Relative Phase φ Slider -->
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <label for="phi-slider" class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                            <span>Relative Phase <span class="font-mono-num text-blue-600">φ</span></span>
+                            <span class="text-xs font-normal text-slate-500">(Longitude: 0 → 2π)</span>
+                        </label>
+                        <div class="flex items-center gap-1.5 font-mono-num text-xs">
+                            <span id="phi-pi-display" class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold border border-blue-200/70">0</span>
+                            <span id="phi-num-display" class="text-slate-500">0.00 rad (0.0°)</span>
+                        </div>
+                    </div>
+                    <input id="phi-slider" type="range" min="0" max="6.28318531" step="0.01" value="0" class="w-full">
+                    <div class="flex justify-between text-[11px] font-mono-num text-slate-400 mt-1 px-0.5">
+                        <span>0 (|+⟩)</span>
+                        <span>π/2 (|+i⟩)</span>
+                        <span>π (|−⟩)</span>
+                        <span>3π/2 (|−i⟩)</span>
+                        <span>2π</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Presets & Action Controls -->
+            <div class="pt-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Cardinal State Presets -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
+                    <button type="button" data-preset="zero" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+                        <span class="font-mono-num font-semibold">|0⟩</span> <span class="text-slate-400 text-xs">(θ=0)</span>
+                    </button>
+                    <button type="button" data-preset="one" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+                        <span class="font-mono-num font-semibold">|1⟩</span> <span class="text-slate-400 text-xs">(θ=π)</span>
+                    </button>
+                    <button type="button" data-preset="plus" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-blue-600 bg-blue-600 text-white shadow-sm transition cursor-pointer">
+                        <span class="font-mono-num font-semibold">|+⟩</span> <span class="text-blue-100 text-xs">(φ=0)</span>
+                    </button>
+                    <button type="button" data-preset="minus" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+                        <span class="font-mono-num font-semibold">|−⟩</span> <span class="text-slate-400 text-xs">(φ=π)</span>
+                    </button>
+                    <button type="button" data-preset="plusi" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+                        <span class="font-mono-num font-semibold">|+i⟩</span> <span class="text-slate-400 text-xs">(φ=π/2)</span>
+                    </button>
+                    <button type="button" data-preset="minusi" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+                        <span class="font-mono-num font-semibold">|−i⟩</span> <span class="text-slate-400 text-xs">(φ=3π/2)</span>
+                    </button>
+                </div>
+
+                <!-- Animation & Camera Actions -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="sweep-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 transition cursor-pointer">
+                        <svg id="sweep-icon-play" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                        </svg>
+                        <svg id="sweep-icon-pause" class="w-3.5 h-3.5 hidden" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/>
+                        </svg>
+                        <span id="sweep-label">Sweep φ</span>
+                    </button>
+
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-white text-slate-700 cursor-pointer select-none hover:bg-slate-50 transition">
+                        <input id="sync-cameras" type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
+                        <span>Sync Cameras</span>
+                    </label>
+
+                    <button type="button" id="reset-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H3.989a.75.75 0 00-.75.75v4.242a.75.75 0 001.5 0v-2.43l.31.31a7 7 0 0011.712-3.138.75.75 0 00-1.449-.39zm1.23-3.723a.75.75 0 00.219-.53V2.929a.75.75 0 00-1.5 0V5.36l-.31-.31A7 7 0 003.239 8.188a.75.75 0 101.448.389A5.5 5.5 0 0113.89 6.11l.311.31h-2.432a.75.75 0 000 1.5h4.243a.75.75 0 00.53-.219z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>Reset View</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Side-by-Side Comparison Grid -->
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+            <!-- LEFT CARD: Input State |ψ⟩ -->
+            <article class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+                <!-- Card Top Accent & Header -->
+                <div class="h-1.5 bg-blue-600 w-full"></div>
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/80">BEFORE H</span>
+                            <h2 class="text-lg font-bold text-slate-900">Input State <span class="text-blue-600">|ψ⟩</span></h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Horizontal latitude ring at height <span class="font-mono-num">z = cos(θ)</span></p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Bloch Vector (x, y, z)</span>
+                        <span id="left-coords" class="font-mono-num text-xs sm:text-sm font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg inline-block mt-0.5">
+                            (1.00, 0.00, 0.00)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 3D Viewport Container -->
+                <div id="left-canvas-container" class="bloch-viewport relative w-full h-[340px] sm:h-[380px] border-b border-slate-100 overflow-hidden cursor-grab active:cursor-grabbing">
+                    <!-- Three.js Canvas injected here -->
+                    <div id="left-labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                    <!-- Subtle Overlay Hint -->
+                    <div class="absolute bottom-3 left-3 pointer-events-none flex items-center gap-1.5 bg-white/85 backdrop-blur-sm border border-slate-200/80 rounded-lg px-2.5 py-1 text-[11px] text-slate-500 shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/>
+                        </svg>
+                        <span>Drag to orbit 3D sphere</span>
+                    </div>
+                    <div class="absolute top-3 right-3 pointer-events-none bg-blue-50/90 backdrop-blur-sm border border-blue-200/80 rounded-lg px-2.5 py-1 text-[11px] font-medium text-blue-700">
+                        Constant-θ Ring
+                    </div>
+                </div>
+
+                <!-- Mathematical & Probability Readouts -->
+                <div class="p-5 flex-1 flex flex-col justify-between gap-4 bg-white">
+                    <!-- Dirac State Representation -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Quantum State Vector</span>
+                            <span class="font-mono-num text-xs text-slate-500">θ = <span id="left-theta-tag" class="font-semibold text-slate-700">π/2</span>, φ = <span id="left-phi-tag" class="font-semibold text-slate-700">0</span></span>
+                        </div>
+                        <div class="font-mono-num text-xs sm:text-sm text-slate-900 overflow-x-auto py-0.5">
+                            <span class="text-blue-700 font-semibold">|ψ⟩</span> =
+                            <span id="left-alpha" class="font-semibold text-slate-800">0.7071</span><span class="text-slate-500">|0⟩</span>
+                            <span id="left-beta-sign" class="text-slate-500">+</span>
+                            (<span id="left-beta" class="font-semibold text-blue-700">0.7071 + 0.0000i</span>)<span class="text-slate-500">|1⟩</span>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-slate-200/70 grid grid-cols-2 gap-2 text-[11px] font-mono-num text-slate-500">
+                            <div>α = cos(θ/2) = <span id="left-alpha-detail" class="text-slate-700 font-medium">0.7071</span></div>
+                            <div>β = sin(θ/2)e<sup>iφ</sup> = <span id="left-beta-detail" class="text-slate-700 font-medium">0.7071 + 0.0000i</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Z-Basis Measurement Probabilities -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Direct Z-Basis Measurement</span>
+                            <span class="text-[11px] text-slate-400 font-mono-num">Independent of φ</span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <!-- P(0) -->
+                            <div>
+                                <div class="flex justify-between items-baseline text-xs mb-1">
+                                    <span class="font-medium text-slate-700">
+                                        Measure <span class="font-mono-num font-bold text-slate-900">|0⟩</span>
+                                        <span class="text-slate-400 font-mono-num ml-1">P(0) = cos²(θ/2)</span>
+                                    </span>
+                                    <span id="left-p0-text" class="font-mono-num font-bold text-sm text-blue-700">50.0%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+                                    <div id="left-p0-bar" class="h-full bg-blue-600 rounded-full transition-all duration-150" style="width: 50%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- P(1) -->
+                            <div>
+                                <div class="flex justify-between items-baseline text-xs mb-1">
+                                    <span class="font-medium text-slate-700">
+                                        Measure <span class="font-mono-num font-bold text-slate-900">|1⟩</span>
+                                        <span class="text-slate-400 font-mono-num ml-1">P(1) = sin²(θ/2)</span>
+                                    </span>
+                                    <span id="left-p1-text" class="font-mono-num font-bold text-sm text-slate-700">50.0%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+                                    <div id="left-p1-bar" class="h-full bg-blue-400 rounded-full transition-all duration-150" style="width: 50%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- RIGHT CARD: Hadamard Output H|ψ⟩ -->
+            <article class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+                <!-- Card Top Accent & Header -->
+                <div class="h-1.5 bg-emerald-600 w-full"></div>
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">AFTER H</span>
+                            <h2 class="text-lg font-bold text-slate-900">Hadamard Output <span class="text-emerald-600">H|ψ⟩</span></h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Transformed ring with height <span class="font-mono-num">z' = x = sin(θ)cos(φ)</span></p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Bloch Vector (x', y', z')</span>
+                        <span id="right-coords" class="font-mono-num text-xs sm:text-sm font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg inline-block mt-0.5">
+                            (0.00, 0.00, 1.00)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 3D Viewport Container -->
+                <div id="right-canvas-container" class="bloch-viewport relative w-full h-[340px] sm:h-[380px] border-b border-slate-100 overflow-hidden cursor-grab active:cursor-grabbing">
+                    <!-- Three.js Canvas injected here -->
+                    <div id="right-labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                    <!-- Subtle Overlay Hint -->
+                    <div class="absolute bottom-3 left-3 pointer-events-none flex items-center gap-1.5 bg-white/85 backdrop-blur-sm border border-slate-200/80 rounded-lg px-2.5 py-1 text-[11px] text-slate-500 shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/>
+                        </svg>
+                        <span>Drag to orbit 3D sphere</span>
+                    </div>
+                    <div class="absolute top-3 right-3 pointer-events-none bg-emerald-50/90 backdrop-blur-sm border border-emerald-200/80 rounded-lg px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+                        Rotated Locus Ring
+                    </div>
+                </div>
+
+                <!-- Mathematical & Probability Readouts -->
+                <div class="p-5 flex-1 flex flex-col justify-between gap-4 bg-white">
+                    <!-- Dirac State Representation -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Transformed State Vector</span>
+                            <span class="font-mono-num text-xs text-slate-500">θ' = <span id="right-theta-tag" class="font-semibold text-slate-700">0</span>, φ' = <span id="right-phi-tag" class="font-semibold text-slate-700">0</span></span>
+                        </div>
+                        <div class="font-mono-num text-xs sm:text-sm text-slate-900 overflow-x-auto py-0.5">
+                            <span class="text-emerald-700 font-semibold">H|ψ⟩</span> =
+                            (<span id="right-alpha" class="font-semibold text-slate-800">1.0000 + 0.0000i</span>)<span class="text-slate-500">|0⟩</span>
+                            <span class="text-slate-500">+</span>
+                            (<span id="right-beta" class="font-semibold text-emerald-700">0.0000 + 0.0000i</span>)<span class="text-slate-500">|1⟩</span>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-slate-200/70 grid grid-cols-2 gap-2 text-[11px] font-mono-num text-slate-500">
+                            <div>α' = (α + β)/√2</div>
+                            <div>β' = (α − β)/√2</div>
+                        </div>
+                    </div>
+
+                    <!-- Post-Hadamard Z-Basis Measurement Probabilities -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Post-Hadamard Z-Measurement</span>
+                            <span class="text-[11px] text-emerald-700 font-mono-num font-medium">Reveals phase φ!</span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <!-- P_H(0) -->
+                            <div>
+                                <div class="flex justify-between items-baseline text-xs mb-1">
+                                    <span class="font-medium text-slate-700">
+                                        Measure <span class="font-mono-num font-bold text-slate-900">|0⟩</span>
+                                        <span class="text-slate-400 font-mono-num ml-1">P<sub>H</sub>(0) = (1 + sin θ cos φ)/2</span>
+                                    </span>
+                                    <span id="right-p0-text" class="font-mono-num font-bold text-sm text-emerald-700">100.0%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+                                    <div id="right-p0-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-150" style="width: 100%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- P_H(1) -->
+                            <div>
+                                <div class="flex justify-between items-baseline text-xs mb-1">
+                                    <span class="font-medium text-slate-700">
+                                        Measure <span class="font-mono-num font-bold text-slate-900">|1⟩</span>
+                                        <span class="text-slate-400 font-mono-num ml-1">P<sub>H</sub>(1) = (1 − sin θ cos φ)/2</span>
+                                    </span>
+                                    <span id="right-p1-text" class="font-mono-num font-bold text-sm text-slate-700">0.0%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+                                    <div id="right-p1-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-150" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+        </main>
+
+        <!-- Educational Key Takeaway Footer -->
+        <footer class="mt-6 bg-white border border-slate-200 rounded-2xl px-5 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center font-bold shrink-0">
+                    H
+                </div>
+                <p>
+                    <span class="font-semibold text-slate-900">Why this matters for the QFT:</span>
+                    Try clicking <span class="font-mono-num font-semibold text-blue-600">|+⟩</span> (<span class="font-mono-num">θ = π/2</span>) and pressing
+                    <span class="font-semibold text-slate-800">Sweep φ</span>. On the left, the arrow circles the horizontal equator with constant <span class="font-mono-num">50% / 50%</span> Z-probabilities;
+                    on the right, <span class="font-mono-num font-semibold text-emerald-600">H</span> tips that ring upright into the vertical YZ-meridian, turning hidden longitude <span class="font-mono-num">φ</span> into measurable North–South height.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        window.onload = function () {
+            // =========================================================================
+            // 1. STATE & CONSTANTS
+            // =========================================================================
+            const TWO_PI = Math.PI * 2;
+            const HALF_PI = Math.PI / 2;
+            const INV_SQRT2 = 1 / Math.sqrt(2);
+
+            // Default camera spherical angles (physics Z up, X forward-left, Y right)
+            const DEFAULT_CAM = {
+                azimuth: 0.56,    // ~32 deg around vertical axis so +X is forward-left, +Y is right
+                elevation: 0.36,  // ~20.6 deg above equatorial plane
+                radius: 3.35
+            };
+
+            const state = {
+                theta: HALF_PI,
+                phi: 0,
+                isSweeping: false,
+                syncCameras: true,
+                animTarget: null, // { startTheta, startPhi, targetTheta, targetPhi, startTime, duration }
+                lastFrameTime: performance.now()
+            };
+
+            const PRESETS = {
+                zero:   { theta: 0,           phi: 0 },
+                one:    { theta: Math.PI,     phi: 0 },
+                plus:   { theta: HALF_PI,     phi: 0 },
+                minus:  { theta: HALF_PI,     phi: Math.PI },
+                plusi:  { theta: HALF_PI,     phi: HALF_PI },
+                minusi: { theta: HALF_PI,     phi: 1.5 * Math.PI }
+            };
+
+            // =========================================================================
+            // 2. MATHEMATICAL FORMATTING HELPERS
+            // =========================================================================
+            function cleanZero(val, eps = 1e-5) {
+                return Math.abs(val) < eps ? 0 : val;
+            }
+
+            function formatSigned(val, digits = 2) {
+                const v = cleanZero(val, 1e-4);
+                return (v >= 0 ? '' : '−') + Math.abs(v).toFixed(digits);
+            }
+
+            function formatComplex(re, im, digits = 4) {
+                const r = cleanZero(re, 1e-5);
+                const i = cleanZero(im, 1e-5);
+                const rStr = (r < 0 ? '−' : '') + Math.abs(r).toFixed(digits);
+                const sign = i >= 0 ? '+' : '−';
+                const iStr = Math.abs(i).toFixed(digits) + 'i';
+                return `${rStr} ${sign} ${iStr}`;
+            }
+
+            function gcd(a, b) {
+                a = Math.abs(a);
+                b = Math.abs(b);
+                while (b !== 0) {
+                    const t = b;
+                    b = a % b;
+                    a = t;
+                }
+                return a;
+            }
+
+            // Formats radians as clean π fractions (e.g., 0, π/4, π/2, 3π/4, π, 3π/2, 2π)
+            function formatPiFraction(rad) {
+                const r = cleanZero(rad, 1e-4);
+                if (r === 0) return '0';
+                const ratio = r / Math.PI;
+                const denominators = [1, 2, 3, 4, 6, 8, 12];
+                for (let d of denominators) {
+                    const n = Math.round(ratio * d);
+                    if (Math.abs(ratio - n / d) < 0.008) {
+                        if (n === 0) return '0';
+                        const g = gcd(n, d);
+                        const num = n / g;
+                        const den = d / g;
+                        const numStr = num === 1 ? 'π' : `${num}π`;
+                        return den === 1 ? numStr : `${numStr}/${den}`;
+                    }
+                }
+                return `${ratio.toFixed(2)}π`;
+            }
+
+            // Convert physics Bloch coordinates (px, py, pz) to Three.js world coordinates (X, Y, Z)
+            // Physics +Z -> Three +Y (up)
+            // Physics +X -> Three +Z (forward-left under default camera)
+            // Physics +Y -> Three +X (right under default camera)
+            function physToThree(px, py, pz) {
+                return new THREE.Vector3(py, pz, px);
+            }
+
+            // =========================================================================
+            // 3. THREE.JS BLOCH SPHERE VIEWPORT CLASS
+            // =========================================================================
+            class BlochSphereView {
+                constructor(options) {
+                    this.container = document.getElementById(options.containerId);
+                    this.labelsLayer = document.getElementById(options.labelsLayerId);
+                    this.accentColor = options.accentColor;      // e.g., 0x2563eb or 0x059669
+                    this.accentLightColor = options.accentLightColor;
+                    this.isOutput = options.isOutput;
+                    this.onCameraDrag = options.onCameraDrag;
+
+                    this.camState = {
+                        azimuth: DEFAULT_CAM.azimuth,
+                        elevation: DEFAULT_CAM.elevation,
+                        radius: DEFAULT_CAM.radius
+                    };
+
+                    this.initScene();
+                    this.buildBlochGeometry();
+                    this.buildDynamicElements();
+                    this.buildHtmlLabels();
+                    this.setupPointerControls();
+                    this.resize();
+                }
+
+                initScene() {
+                    this.scene = new THREE.Scene();
+
+                    const width = this.container.clientWidth || 400;
+                    const height = this.container.clientHeight || 360;
+
+                    this.camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+                    this.updateCameraPosition();
+
+                    this.renderer = new THREE.WebGLRenderer({
+                        antialias: true,
+                        alpha: true,
+                        powerPreference: 'high-performance'
+                    });
+                    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    this.renderer.setSize(width, height);
+                    this.container.insertBefore(this.renderer.domElement, this.labelsLayer);
+
+                    // Soft studio lighting for 3D depth on sphere, arrows, and tip markers
+                    const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+                    this.scene.add(ambientLight);
+
+                    const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.55);
+                    dirLight1.position.set(3, 5, 4);
+                    this.scene.add(dirLight1);
+
+                    const dirLight2 = new THREE.DirectionalLight(0xe2e8f0, 0.3);
+                    dirLight2.position.set(-4, -2, -3);
+                    this.scene.add(dirLight2);
+                }
+
+                buildBlochGeometry() {
+                    // 1. Translucent Unit Sphere
+                    const sphereGeo = new THREE.SphereGeometry(1, 48, 36);
+                    const sphereMat = new THREE.MeshPhongMaterial({
+                        color: 0xffffff,
+                        transparent: true,
+                        opacity: 0.28,
+                        shininess: 65,
+                        depthWrite: false,
+                        side: THREE.FrontSide
+                    });
+                    this.sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
+                    this.scene.add(this.sphereMesh);
+
+                    // Subtle inner back-side shell for gentle depth cue
+                    const innerMat = new THREE.MeshBasicMaterial({
+                        color: 0xe2e8f0,
+                        transparent: true,
+                        opacity: 0.12,
+                        depthWrite: false,
+                        side: THREE.BackSide
+                    });
+                    this.scene.add(new THREE.Mesh(sphereGeo, innerMat));
+
+                    // 2. Wireframe Reference Rings (Equator + Prime Meridians)
+                    const createCircleLine = (points, color, opacity) => {
+                        const geo = new THREE.BufferGeometry().setFromPoints(points);
+                        const mat = new THREE.LineBasicMaterial({
+                            color,
+                            transparent: true,
+                            opacity
+                        });
+                        return new THREE.LineLoop(geo, mat);
+                    };
+
+                    const segments = 96;
+                    const eqPoints = [];
+                    const xzPoints = [];
+                    const yzPoints = [];
+                    for (let i = 0; i < segments; i++) {
+                        const t = (i / segments) * TWO_PI;
+                        const c = Math.cos(t);
+                        const s = Math.sin(t);
+                        eqPoints.push(physToThree(c, s, 0));
+                        xzPoints.push(physToThree(c, 0, s));
+                        yzPoints.push(physToThree(0, c, s));
+                    }
+
+                    // Highlighted Equator
+                    this.scene.add(createCircleLine(eqPoints, 0x94a3b8, 0.55));
+                    // Subtle vertical meridians
+                    this.scene.add(createCircleLine(xzPoints, 0xcbd5e1, 0.35));
+                    this.scene.add(createCircleLine(yzPoints, 0xcbd5e1, 0.35));
+
+                    // 3. Coordinate Axes (X, Y, Z)
+                    const axisExtent = 1.18;
+                    const buildAxis = (pStart, pEnd, color) => {
+                        const geo = new THREE.BufferGeometry().setFromPoints([
+                            physToThree(...pStart),
+                            physToThree(...pEnd)
+                        ]);
+                        const mat = new THREE.LineBasicMaterial({
+                            color,
+                            transparent: true,
+                            opacity: 0.65
+                        });
+                        this.scene.add(new THREE.Line(geo, mat));
+                    };
+
+                    buildAxis([-axisExtent, 0, 0], [axisExtent, 0, 0], 0x64748b); // X axis
+                    buildAxis([0, -axisExtent, 0], [0, axisExtent, 0], 0x64748b); // Y axis
+                    buildAxis([0, 0, -axisExtent], [0, 0, axisExtent], 0x475569); // Z axis
+
+                    // Small Cardinal Pole Dots on the Sphere Surface
+                    const dotGeo = new THREE.SphereGeometry(0.024, 16, 16);
+                    const dotMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
+                    const cardinals = [
+                        [0, 0, 1], [0, 0, -1],
+                        [1, 0, 0], [-1, 0, 0],
+                        [0, 1, 0], [0, -1, 0]
+                    ];
+                    cardinals.forEach(([px, py, pz]) => {
+                        const dot = new THREE.Mesh(dotGeo, dotMat);
+                        dot.position.copy(physToThree(px, py, pz));
+                        this.scene.add(dot);
+                    });
+
+                    // 4. Diagonal Hadamard Rotation Axis (X + Z)/sqrt(2) in Amber/Orange
+                    const hSpan = 1.24 * INV_SQRT2;
+                    const hAxisGeo = new THREE.BufferGeometry().setFromPoints([
+                        physToThree(-hSpan, 0, -hSpan),
+                        physToThree(hSpan, 0, hSpan)
+                    ]);
+                    const hAxisMat = new THREE.LineDashedMaterial({
+                        color: 0xd97706,
+                        dashSize: 0.07,
+                        gapSize: 0.045,
+                        transparent: true,
+                        opacity: 0.9
+                    });
+                    const hAxisLine = new THREE.Line(hAxisGeo, hAxisMat);
+                    hAxisLine.computeLineDistances();
+                    this.scene.add(hAxisLine);
+
+                    // Origin sphere
+                    const originMesh = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.032, 16, 16),
+                        new THREE.MeshBasicMaterial({ color: 0x334155 })
+                    );
+                    this.scene.add(originMesh);
+                }
+
+                buildDynamicElements() {
+                    // 1. Dynamic Locus Ring (constant-latitude ring on left, transformed ring on right)
+                    const ringSegments = 128;
+                    const ringPositions = new Float32Array(ringSegments * 3);
+                    const ringGeo = new THREE.BufferGeometry();
+                    ringGeo.setAttribute('position', new THREE.BufferAttribute(ringPositions, 3));
+
+                    const ringMat = new THREE.LineBasicMaterial({
+                        color: this.accentColor,
+                        transparent: true,
+                        opacity: 0.85
+                    });
+                    this.locusRing = new THREE.LineLoop(ringGeo, ringMat);
+                    this.scene.add(this.locusRing);
+
+                    // 2. State Arrow Group (Shaft + Cone Head + Surface Tip Sphere)
+                    this.arrowGroup = new THREE.Group();
+
+                    const shaftLen = 0.83;
+                    const headLen = 0.17;
+
+                    const shaftGeo = new THREE.CylinderGeometry(0.022, 0.022, shaftLen, 20);
+                    shaftGeo.translate(0, shaftLen / 2, 0);
+                    const arrowMat = new THREE.MeshPhongMaterial({
+                        color: this.accentColor,
+                        shininess: 80
+                    });
+                    const shaftMesh = new THREE.Mesh(shaftGeo, arrowMat);
+
+                    const headGeo = new THREE.ConeGeometry(0.056, headLen, 24);
+                    headGeo.translate(0, shaftLen + headLen / 2, 0);
+                    const headMesh = new THREE.Mesh(headGeo, arrowMat);
+
+                    const tipGeo = new THREE.SphereGeometry(0.036, 20, 20);
+                    tipGeo.translate(0, 1.0, 0);
+                    const tipMat = new THREE.MeshBasicMaterial({ color: this.accentColor });
+                    const tipMesh = new THREE.Mesh(tipGeo, tipMat);
+
+                    this.arrowGroup.add(shaftMesh, headMesh, tipMesh);
+                    this.scene.add(this.arrowGroup);
+
+                    // 3. Dashed Projection Lines (Tip -> XY-plane, Origin -> XY-proj, Tip -> Z-axis)
+                    const projGeo = new THREE.BufferGeometry();
+                    projGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6 * 3), 3));
+                    const projMat = new THREE.LineDashedMaterial({
+                        color: this.accentColor,
+                        dashSize: 0.045,
+                        gapSize: 0.035,
+                        transparent: true,
+                        opacity: 0.55
+                    });
+                    this.projLines = new THREE.LineSegments(projGeo, projMat);
+                    this.scene.add(this.projLines);
+
+                    // Small equatorial shadow dot at (px, py, 0)
+                    this.xyShadowDot = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.022, 14, 14),
+                        new THREE.MeshBasicMaterial({
+                            color: this.accentColor,
+                            transparent: true,
+                            opacity: 0.65
+                        })
+                    );
+                    this.scene.add(this.xyShadowDot);
+                }
+
+                buildHtmlLabels() {
+                    const labelSpecs = [
+                        { id: 'ket0',   text: '|0⟩ (+Z)',  pos: [0, 0, 1.30],   style: 'font-bold text-slate-800 bg-white/90 border-slate-200' },
+                        { id: 'ket1',   text: '|1⟩ (−Z)',  pos: [0, 0, -1.30],  style: 'font-bold text-slate-800 bg-white/90 border-slate-200' },
+                        { id: 'ketp',   text: '|+⟩ (+X)',  pos: [1.32, 0, 0],   style: 'font-semibold text-slate-700 bg-white/85 border-slate-200' },
+                        { id: 'ketm',   text: '|−⟩ (−X)',  pos: [-1.32, 0, 0],  style: 'font-medium text-slate-500 bg-white/75 border-slate-200/80' },
+                        { id: 'ketpi',  text: '|+i⟩ (+Y)', pos: [0, 1.32, 0],   style: 'font-semibold text-slate-700 bg-white/85 border-slate-200' },
+                        { id: 'ketmi',  text: '|−i⟩ (−Y)', pos: [0, -1.32, 0],  style: 'font-medium text-slate-500 bg-white/75 border-slate-200/80' },
+                        { id: 'haxis',  text: 'H-axis',    pos: [1.34 * INV_SQRT2, 0, 1.34 * INV_SQRT2], style: 'font-semibold text-amber-700 bg-amber-50/95 border-amber-200' }
+                    ];
+
+                    this.labelElements = labelSpecs.map(spec => {
+                        const el = document.createElement('div');
+                        el.className = `axis-label font-mono-num text-[11px] px-1.5 py-0.5 rounded border shadow-2xs ${spec.style}`;
+                        el.textContent = spec.text;
+                        this.labelsLayer.appendChild(el);
+                        return {
+                            el,
+                            worldPos: physToThree(...spec.pos)
+                        };
+                    });
+                }
+
+                updateState(theta, phi) {
+                    const sinT = Math.sin(theta);
+                    const cosT = Math.cos(theta);
+                    const sinP = Math.sin(phi);
+                    const cosP = Math.cos(phi);
+
+                    // Input physics coordinates
+                    const inX = sinT * cosP;
+                    const inY = sinT * sinP;
+                    const inZ = cosT;
+
+                    // Active sphere vector (x, y, z) vs (z, -y, x)
+                    const px = this.isOutput ? inZ  : inX;
+                    const py = this.isOutput ? -inY : inY;
+                    const pz = this.isOutput ? inX  : inZ;
+
+                    // 1. Orient State Arrow
+                    const targetDir = physToThree(px, py, pz).normalize();
+                    this.arrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), targetDir);
+
+                    // 2. Update Locus Ring (traced as t sweeps 0 -> 2π at current theta)
+                    const posAttr = this.locusRing.geometry.attributes.position;
+                    const count = posAttr.count;
+                    for (let i = 0; i < count; i++) {
+                        const t = (i / count) * TWO_PI;
+                        const lx = sinT * Math.cos(t);
+                        const ly = sinT * Math.sin(t);
+                        const lz = cosT;
+
+                        const rx = this.isOutput ? lz  : lx;
+                        const ry = this.isOutput ? -ly : ly;
+                        const rz = this.isOutput ? lx  : lz;
+
+                        const v = physToThree(rx, ry, rz);
+                        posAttr.setXYZ(i, v.x, v.y, v.z);
+                    }
+                    posAttr.needsUpdate = true;
+
+                    // 3. Update Dashed Projection Lines
+                    const tipV = physToThree(px, py, pz);
+                    const xyV  = physToThree(px, py, 0);
+                    const zV   = physToThree(0, 0, pz);
+                    const origV = new THREE.Vector3(0, 0, 0);
+
+                    const pAttr = this.projLines.geometry.attributes.position;
+                    // Segment 1: tip -> xy-plane
+                    pAttr.setXYZ(0, tipV.x, tipV.y, tipV.z);
+                    pAttr.setXYZ(1, xyV.x,  xyV.y,  xyV.z);
+                    // Segment 2: origin -> xy-plane
+                    pAttr.setXYZ(2, origV.x, origV.y, origV.z);
+                    pAttr.setXYZ(3, xyV.x,   xyV.y,   xyV.z);
+                    // Segment 3: tip -> z-axis
+                    pAttr.setXYZ(4, tipV.x, tipV.y, tipV.z);
+                    pAttr.setXYZ(5, zV.x,   zV.y,   zV.z);
+                    pAttr.needsUpdate = true;
+                    this.projLines.computeLineDistances();
+
+                    this.xyShadowDot.position.copy(xyV);
+                    this.xyShadowDot.visible = (px * px + py * py) > 0.004;
+                }
+
+                updateCameraPosition() {
+                    const { azimuth, elevation, radius } = this.camState;
+                    const cosE = Math.cos(elevation);
+                    this.camera.position.set(
+                        radius * Math.sin(azimuth) * cosE,
+                        radius * Math.sin(elevation),
+                        radius * Math.cos(azimuth) * cosE
+                    );
+                    this.camera.lookAt(0, 0, 0);
+                }
+
+                updateLabels() {
+                    const width = this.container.clientWidth;
+                    const height = this.container.clientHeight;
+                    const camDir = new THREE.Vector3();
+                    this.camera.getWorldPosition(camDir).normalize();
+
+                    this.labelElements.forEach(item => {
+                        const projected = item.worldPos.clone().project(this.camera);
+                        const x = (projected.x * 0.5 + 0.5) * width;
+                        const y = (-projected.y * 0.5 + 0.5) * height;
+
+                        item.el.style.left = `${x}px`;
+                        item.el.style.top = `${y}px`;
+
+                        // Subtle depth fade when label sits on far hemisphere
+                        const alignment = item.worldPos.clone().normalize().dot(camDir);
+                        item.el.style.opacity = alignment < -0.25 ? '0.45' : '0.96';
+                    });
+                }
+
+                setupPointerControls() {
+                    let isDragging = false;
+                    let prevX = 0;
+                    let prevY = 0;
+
+                    this.container.addEventListener('pointerdown', (e) => {
+                        isDragging = true;
+                        prevX = e.clientX;
+                        prevY = e.clientY;
+                        this.container.setPointerCapture(e.pointerId);
+                    });
+
+                    this.container.addEventListener('pointermove', (e) => {
+                        if (!isDragging) return;
+                        const dx = e.clientX - prevX;
+                        const dy = e.clientY - prevY;
+                        prevX = e.clientX;
+                        prevY = e.clientY;
+
+                        this.camState.azimuth -= dx * 0.0085;
+                        this.camState.elevation = Math.max(
+                            -1.35,
+                            Math.min(1.35, this.camState.elevation + dy * 0.0085)
+                        );
+                        this.updateCameraPosition();
+
+                        if (this.onCameraDrag) {
+                            this.onCameraDrag(this.camState);
+                        }
+                    });
+
+                    const endDrag = (e) => {
+                        if (!isDragging) return;
+                        isDragging = false;
+                        try {
+                            this.container.releasePointerCapture(e.pointerId);
+                        } catch (_) {}
+                    };
+
+                    this.container.addEventListener('pointerup', endDrag);
+                    this.container.addEventListener('pointercancel', endDrag);
+                }
+
+                resize() {
+                    const width = this.container.clientWidth;
+                    const height = this.container.clientHeight;
+                    if (width === 0 || height === 0) return;
+                    this.camera.aspect = width / height;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(width, height);
+                }
+
+                render() {
+                    this.updateLabels();
+                    this.renderer.render(this.scene, this.camera);
+                }
+            }
+
+            // =========================================================================
+            // 4. INITIALIZE LEFT & RIGHT BLOCH SPHERE VIEWPORTS
+            // =========================================================================
+            let leftView, rightView;
+
+            leftView = new BlochSphereView({
+                containerId: 'left-canvas-container',
+                labelsLayerId: 'left-labels-layer',
+                accentColor: 0x2563eb,
+                isOutput: false,
+                onCameraDrag: (camState) => {
+                    if (state.syncCameras && rightView) {
+                        Object.assign(rightView.camState, camState);
+                        rightView.updateCameraPosition();
+                    }
+                }
+            });
+
+            rightView = new BlochSphereView({
+                containerId: 'right-canvas-container',
+                labelsLayerId: 'right-labels-layer',
+                accentColor: 0x059669,
+                isOutput: true,
+                onCameraDrag: (camState) => {
+                    if (state.syncCameras && leftView) {
+                        Object.assign(leftView.camState, camState);
+                        leftView.updateCameraPosition();
+                    }
+                }
+            });
+
+            // Responsive ResizeObserver for smooth adaptation on mobile/tablet/desktop
+            const resizeObserver = new ResizeObserver(() => {
+                leftView.resize();
+                rightView.resize();
+            });
+            resizeObserver.observe(document.getElementById('left-canvas-container'));
+            resizeObserver.observe(document.getElementById('right-canvas-container'));
+
+            // =========================================================================
+            // 5. DOM REFERENCES & UI SYNCHRONIZATION
+            // =========================================================================
+            const dom = {
+                thetaSlider: document.getElementById('theta-slider'),
+                phiSlider: document.getElementById('phi-slider'),
+                thetaPi: document.getElementById('theta-pi-display'),
+                thetaNum: document.getElementById('theta-num-display'),
+                phiPi: document.getElementById('phi-pi-display'),
+                phiNum: document.getElementById('phi-num-display'),
+
+                presetBtns: document.querySelectorAll('.preset-btn'),
+                sweepBtn: document.getElementById('sweep-btn'),
+                sweepIconPlay: document.getElementById('sweep-icon-play'),
+                sweepIconPause: document.getElementById('sweep-icon-pause'),
+                sweepLabel: document.getElementById('sweep-label'),
+                syncCameras: document.getElementById('sync-cameras'),
+                resetBtn: document.getElementById('reset-btn'),
+
+                // Left readouts
+                leftCoords: document.getElementById('left-coords'),
+                leftThetaTag: document.getElementById('left-theta-tag'),
+                leftPhiTag: document.getElementById('left-phi-tag'),
+                leftAlpha: document.getElementById('left-alpha'),
+                leftBeta: document.getElementById('left-beta'),
+                leftAlphaDetail: document.getElementById('left-alpha-detail'),
+                leftBetaDetail: document.getElementById('left-beta-detail'),
+                leftP0Text: document.getElementById('left-p0-text'),
+                leftP1Text: document.getElementById('left-p1-text'),
+                leftP0Bar: document.getElementById('left-p0-bar'),
+                leftP1Bar: document.getElementById('left-p1-bar'),
+
+                // Right readouts
+                rightCoords: document.getElementById('right-coords'),
+                rightThetaTag: document.getElementById('right-theta-tag'),
+                rightPhiTag: document.getElementById('right-phi-tag'),
+                rightAlpha: document.getElementById('right-alpha'),
+                rightBeta: document.getElementById('right-beta'),
+                rightP0Text: document.getElementById('right-p0-text'),
+                rightP1Text: document.getElementById('right-p1-text'),
+                rightP0Bar: document.getElementById('right-p0-bar'),
+                rightP1Bar: document.getElementById('right-p1-bar')
+            };
+
+            function updateActivePresetHighlight() {
+                dom.presetBtns.forEach(btn => {
+                    const p = PRESETS[btn.dataset.preset];
+                    const dTheta = Math.abs(state.theta - p.theta);
+                    // Handle 0 vs 2π wraparound for phi comparison
+                    const rawDPhi = Math.abs((state.phi % TWO_PI) - p.phi);
+                    const dPhi = Math.min(rawDPhi, Math.abs(rawDPhi - TWO_PI));
+                    const isMatch = dTheta < 0.025 && (p.theta === 0 || Math.abs(p.theta - Math.PI) < 0.01 || dPhi < 0.025);
+
+                    if (isMatch) {
+                        btn.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-blue-600 bg-blue-600 text-white shadow-xs transition cursor-pointer';
+                        const sub = btn.querySelector('span:last-child');
+                        if (sub) sub.className = 'text-blue-100 text-xs';
+                    } else {
+                        btn.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer';
+                        const sub = btn.querySelector('span:last-child');
+                        if (sub) sub.className = 'text-slate-400 text-xs';
+                    }
+                });
+            }
+
+            function syncAllVisuals() {
+                const { theta, phi } = state;
+
+                // Sync sliders
+                dom.thetaSlider.value = theta;
+                dom.phiSlider.value = phi;
+
+                // Format angle displays
+                const thetaPiStr = formatPiFraction(theta);
+                const phiPiStr = formatPiFraction(phi);
+                const thetaDeg = (theta * 180 / Math.PI).toFixed(1);
+                const phiDeg = (phi * 180 / Math.PI).toFixed(1);
+
+                dom.thetaPi.textContent = thetaPiStr;
+                dom.thetaNum.textContent = `${theta.toFixed(2)} rad (${thetaDeg}°)`;
+                dom.phiPi.textContent = phiPiStr;
+                dom.phiNum.textContent = `${phi.toFixed(2)} rad (${phiDeg}°)`;
+
+                // Compute input amplitudes & Bloch vector
+                const alpha = Math.cos(theta / 2);
+                const sinHalf = Math.sin(theta / 2);
+                const betaRe = sinHalf * Math.cos(phi);
+                const betaIm = sinHalf * Math.sin(phi);
+
+                const inX = Math.sin(theta) * Math.cos(phi);
+                const inY = Math.sin(theta) * Math.sin(phi);
+                const inZ = Math.cos(theta);
+
+                // Compute Hadamard output amplitudes: α' = (α + β)/√2, β' = (α - β)/√2
+                const outAlphaRe = (alpha + betaRe) * INV_SQRT2;
+                const outAlphaIm = betaIm * INV_SQRT2;
+                const outBetaRe  = (alpha - betaRe) * INV_SQRT2;
+                const outBetaIm  = -betaIm * INV_SQRT2;
+
+                // Output Bloch vector (x', y', z') = (z, -y, x)
+                const outX = inZ;
+                const outY = -inY;
+                const outZ = inX;
+
+                // Effective output Bloch angles (θ', φ')
+                const clampedOutZ = Math.max(-1, Math.min(1, outZ));
+                const outTheta = Math.acos(clampedOutZ);
+                const isAtPole = Math.sin(outTheta) < 1e-3;
+                let outPhi = 0;
+                if (!isAtPole) {
+                    outPhi = Math.atan2(outY, outX);
+                    if (outPhi < 0) outPhi += TWO_PI;
+                }
+
+                // Probabilities
+                const pIn0 = alpha * alpha;
+                const pIn1 = sinHalf * sinHalf;
+                const pOut0 = (1 + outZ) / 2;
+                const pOut1 = (1 - outZ) / 2;
+
+                // Update Left Card UI
+                dom.leftCoords.textContent = `(${formatSigned(inX)}, ${formatSigned(inY)}, ${formatSigned(inZ)})`;
+                dom.leftThetaTag.textContent = thetaPiStr;
+                dom.leftPhiTag.textContent = phiPiStr;
+
+                const alphaStr = cleanZero(alpha, 1e-5).toFixed(4);
+                const betaStr = formatComplex(betaRe, betaIm, 4);
+                dom.leftAlpha.textContent = alphaStr;
+                dom.leftBeta.textContent = betaStr;
+                dom.leftAlphaDetail.textContent = alphaStr;
+                dom.leftBetaDetail.textContent = betaStr;
+
+                dom.leftP0Text.textContent = `${(pIn0 * 100).toFixed(1)}%`;
+                dom.leftP1Text.textContent = `${(pIn1 * 100).toFixed(1)}%`;
+                dom.leftP0Bar.style.width = `${(pIn0 * 100).toFixed(2)}%`;
+                dom.leftP1Bar.style.width = `${(pIn1 * 100).toFixed(2)}%`;
+
+                // Update Right Card UI
+                dom.rightCoords.textContent = `(${formatSigned(outX)}, ${formatSigned(outY)}, ${formatSigned(outZ)})`;
+                dom.rightThetaTag.textContent = formatPiFraction(outTheta);
+                dom.rightPhiTag.textContent = isAtPole ? '— (pole)' : formatPiFraction(outPhi);
+
+                dom.rightAlpha.textContent = formatComplex(outAlphaRe, outAlphaIm, 4);
+                dom.rightBeta.textContent = formatComplex(outBetaRe, outBetaIm, 4);
+
+                dom.rightP0Text.textContent = `${(pOut0 * 100).toFixed(1)}%`;
+                dom.rightP1Text.textContent = `${(pOut1 * 100).toFixed(1)}%`;
+                dom.rightP0Bar.style.width = `${(pOut0 * 100).toFixed(2)}%`;
+                dom.rightP1Bar.style.width = `${(pOut1 * 100).toFixed(2)}%`;
+
+                // Update 3D Spheres
+                leftView.updateState(theta, phi);
+                rightView.updateState(theta, phi);
+
+                updateActivePresetHighlight();
+            }
+
+            // =========================================================================
+            // 6. EVENT LISTENERS (SLIDERS, PRESETS, SWEEP, RESET)
+            // =========================================================================
+            function setSweepActive(active) {
+                state.isSweeping = active;
+                if (active) {
+                    state.animTarget = null;
+                    dom.sweepIconPlay.classList.add('hidden');
+                    dom.sweepIconPause.classList.remove('hidden');
+                    dom.sweepLabel.textContent = 'Pause φ';
+                    dom.sweepBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition cursor-pointer';
+                } else {
+                    dom.sweepIconPlay.classList.remove('hidden');
+                    dom.sweepIconPause.classList.add('hidden');
+                    dom.sweepLabel.textContent = 'Sweep φ';
+                    dom.sweepBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 transition cursor-pointer';
+                }
+            }
+
+            dom.thetaSlider.addEventListener('input', (e) => {
+                state.animTarget = null;
+                state.theta = parseFloat(e.target.value);
+                syncAllVisuals();
+            });
+
+            dom.phiSlider.addEventListener('input', (e) => {
+                state.animTarget = null;
+                if (state.isSweeping) setSweepActive(false);
+                state.phi = parseFloat(e.target.value);
+                syncAllVisuals();
+            });
+
+            dom.presetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = PRESETS[btn.dataset.preset];
+                    if (!target) return;
+                    if (state.isSweeping) setSweepActive(false);
+
+                    // Shortest angular path for phi interpolation
+                    let deltaPhi = target.phi - state.phi;
+                    if (deltaPhi > Math.PI) deltaPhi -= TWO_PI;
+                    if (deltaPhi < -Math.PI) deltaPhi += TWO_PI;
+
+                    state.animTarget = {
+                        startTheta: state.theta,
+                        startPhi: state.phi,
+                        deltaTheta: target.theta - state.theta,
+                        deltaPhi: deltaPhi,
+                        finalPhi: target.phi,
+                        startTime: performance.now(),
+                        duration: 360
+                    };
+                });
+            });
+
+            dom.sweepBtn.addEventListener('click', () => {
+                setSweepActive(!state.isSweeping);
+            });
+
+            dom.syncCameras.addEventListener('change', (e) => {
+                state.syncCameras = e.target.checked;
+                if (state.syncCameras) {
+                    Object.assign(rightView.camState, leftView.camState);
+                    rightView.updateCameraPosition();
+                }
+            });
+
+            dom.resetBtn.addEventListener('click', () => {
+                setSweepActive(false);
+                Object.assign(leftView.camState, DEFAULT_CAM);
+                Object.assign(rightView.camState, DEFAULT_CAM);
+                leftView.updateCameraPosition();
+                rightView.updateCameraPosition();
+
+                state.animTarget = {
+                    startTheta: state.theta,
+                    startPhi: state.phi,
+                    deltaTheta: HALF_PI - state.theta,
+                    deltaPhi: -state.phi,
+                    finalPhi: 0,
+                    startTime: performance.now(),
+                    duration: 320
+                };
+            });
+
+            // =========================================================================
+            // 7. MAIN ANIMATION LOOP
+            // =========================================================================
+            function animate(now) {
+                requestAnimationFrame(animate);
+
+                const dt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+                state.lastFrameTime = now;
+
+                // Smooth preset transition
+                if (state.animTarget) {
+                    const t = Math.min(1, (now - state.animTarget.startTime) / state.animTarget.duration);
+                    // Cubic ease-out
+                    const ease = 1 - Math.pow(1 - t, 3);
+                    state.theta = state.animTarget.startTheta + state.animTarget.deltaTheta * ease;
+                    let nextPhi = (state.animTarget.startPhi + state.animTarget.deltaPhi * ease) % TWO_PI;
+                    if (nextPhi < 0) nextPhi += TWO_PI;
+                    state.phi = nextPhi;
+
+                    if (t >= 1) {
+                        state.theta = state.animTarget.startTheta + state.animTarget.deltaTheta;
+                        state.phi = state.animTarget.finalPhi;
+                        state.animTarget = null;
+                    }
+                    syncAllVisuals();
+                } else if (state.isSweeping) {
+                    // Continuous phase sweep around 0 -> 2π (~1.35 rad/s)
+                    state.phi = (state.phi + dt * 1.35) % TWO_PI;
+                    syncAllVisuals();
+                }
+
+                leftView.render();
+                rightView.render();
+            }
+
+            // Initialize default state (|+⟩: θ = π/2, φ = 0) and start render loop
+            syncAllVisuals();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
