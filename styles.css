@@ -1524,7 +1524,7 @@ html[data-lens="tech"] .answer-label { color: var(--teal); }
 }
 .agenda-list li {
   display: grid;
-  grid-template-columns: 78px 1fr;
+  grid-template-columns: 98px 1fr;
   gap: 12px;
   align-items: start;
   padding-bottom: 13px;
