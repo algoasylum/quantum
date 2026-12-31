@@ -556,7 +556,7 @@
       ].join("\n");
 
       briefPreview.textContent = body;
-      mailtoLaunch.href = `mailto:hello@algoasylum.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      mailtoLaunch.href = `mailto:shrirang@algoasylum.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       statusBox.hidden = false;
     });
   }
