@@ -137,33 +137,33 @@
   const translatorData = {
     encryption: {
       question: "“Will quantum computers break our bank’s encryption next year?”",
-      plainLabel: "How I explain it to a Board or CFO",
+      plainLabel: "How we explain it to a Board or CFO",
       plainText:
         "No—not next year. The real risk isn’t a sudden break tomorrow; it’s sensitive records stolen today and unlocked years later. The smart move right now is practical and classical: list where your sensitive data sits, and plan an orderly upgrade to modern quantum-safe standards.",
       plainNext: "Start with a straightforward cryptographic inventory—not a quantum computer purchase.",
-      techLabel: "How I explain it to a CISO or Architect",
+      techLabel: "How we explain it to a CISO or Architect",
       techText:
         "Cryptographically relevant fault-tolerant QPUs running Shor’s algorithm remain well beyond near-term qubit counts and error thresholds. Immediate exposure is Harvest-Now-Decrypt-Later against long-retention data encrypted with RSA/ECC. Prioritize crypto-agility and staged migration toward NIST FIPS 203 (ML-KEM), 204 (ML-DSA), and 205 (SLH-DSA).",
       techNext: "Audit TLS/PKI inventories, key lifetimes, and HSM/vendor PQC roadmaps first."
     },
     roi: {
       question: "“If big commercial speedups aren’t here yet, why spend any time now?”",
-      plainLabel: "How I explain it to a Board or CFO",
+      plainLabel: "How we explain it to a Board or CFO",
       plainText:
         "You shouldn’t buy a big ticket today. You should build a cheap compass. Organizations that wait until the headlines scream “it’s ready” usually overpay for hype and lack people who can tell a real opportunity from a sales pitch. Spending a little to get clear early saves a lot later.",
       plainNext: "Build shared judgment across leadership before funding large pilots.",
-      techLabel: "How I explain it to an Engineering Lead",
+      techLabel: "How we explain it to an Engineering Lead",
       techText:
         "Hardware roadmaps are compressing from NISQ toward logical qubits, mid-circuit measurement, and hybrid GPU-QPU orchestration. Value today comes from rigorous classical baselines, honest resource estimation, and isolating problem structures (sparse Hamiltonians, dense combinatorial graphs) where future fault-tolerant speedups remain plausible.",
       techNext: "Benchmark classical solvers (HPC/GPU) first; track problem-level crossover estimates."
     },
     training: {
       question: "“Why don’t standard ‘Quantum 101’ workshops seem to stick?”",
-      plainLabel: "How I explain it to a Board or CFO",
+      plainLabel: "How we explain it to a Board or CFO",
       plainText:
         "Because most courses try to cram a university physics chapter into two afternoons—and hand out a completion badge at the end. Three weeks later, nobody remembers it, and they still can’t decide whether a vendor proposal makes sense. Good learning mirrors the actual decisions people face.",
       plainNext: "Measure understanding with real reasoning checks, not attendance certificates.",
-      techLabel: "How I explain it to a Program Lead",
+      techLabel: "How we explain it to a Program Lead",
       techText:
         "Certificate-driven programs trigger Goodhart’s Law: learners optimize for quiz recall rather than conceptual transfer. Effective readiness separates the abstraction stack (Executive → Formulation → Hybrid Engineering) and pairs LMS delivery with context-grounded Q&A (Chandră), Socratic questioning (Dhruvă), and auditable rubric scoring (Suryă).",
       techNext: "Instrument mastery gates per role instead of seat-time completion rates."
@@ -227,7 +227,7 @@
           label: "It runs in minutes—just costs a bit more on cloud bills.",
           userReply: "It runs in minutes—just costs a bit more on cloud bills.",
           coachReply:
-            "Then <strong>stay on GPUs and celebrate!</strong> Quantum isn’t a replacement for faster servers—it only shines when problems explode so fast that even 1,000× more servers still hit a wall. Saving you from an unnecessary quantum project is half my job."
+            "Then <strong>stay on GPUs and celebrate!</strong> Quantum isn’t a replacement for faster servers—it only shines when problems explode so fast that even 1,000× more servers still hit a wall. Helping teams avoid unnecessary quantum projects is half our job."
         },
         {
           label: "Even huge clusters take weeks—or simplify away the real physics.",
